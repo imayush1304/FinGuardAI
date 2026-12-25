@@ -31,6 +31,7 @@ class Settings:
             os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000")
         )
     )
+    allowed_origin_regex: str | None = os.getenv("ALLOWED_ORIGIN_REGEX") or None
     app_sqlite_path: Path = PROJECT_ROOT / "data" / "processed" / "finguard_app.db"
     upload_dir: Path = PROJECT_ROOT / "uploads"
     reports_dir: Path = PROJECT_ROOT / "reports"

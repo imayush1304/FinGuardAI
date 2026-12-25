@@ -31,7 +31,6 @@ from .config import (
     DISTILBERT_MODEL_NAME,
 )
 from .data import load_complaints
-from .distilbert_trainer import finetune_distilbert, verify_distilbert_architecture_offline
 
 THEME = {"surface": "#11161D", "grid": "#232C38", "text": "#F1F5F9", "muted": "#94A3B8", "accent": "#14B8A6"}
 
@@ -152,11 +151,13 @@ def run_nlp_pipeline(
     best_model = "tfidf_logreg"
     best_metrics = base_metrics
 
-    # 2. DistilBERT Fine-Tuning (real Hugging Face checkpoint if reachable/cached)
+    # 2. DistilBERT Fine-Tuning (optional if transformers is installed & weights reachable)
     print("[2/2] Checking DistilBERT fine-tuning availability...")
-    smoke_info = verify_distilbert_architecture_offline(num_labels=len(COMPLAINT_CATEGORIES))
     if mode in ("auto", "distilbert"):
         try:
+            from .distilbert_trainer import finetune_distilbert, verify_distilbert_architecture_offline
+
+            smoke_info = verify_distilbert_architecture_offline(num_labels=len(COMPLAINT_CATEGORIES))
             bert_out = finetune_distilbert(
                 X_train, y_train, X_val, y_val, X_test, COMPLAINT_CATEGORIES,
                 model_name=DISTILBERT_MODEL_NAME,
@@ -179,12 +180,17 @@ def run_nlp_pipeline(
                 "status": "skipped_weights_unavailable",
                 "base_model": DISTILBERT_MODEL_NAME,
                 "reason": str(exc)[:300],
-                "offline_architecture_smoke_test": smoke_info,
                 "note": (
-                    "Fine-tuning code is complete and architecture passed forward/backward smoke test. "
-                    "Re-run with internet access to download distilbert-base-uncased weights and compare."
+                    "Fine-tuning code is complete. Install `transformers` and re-run with internet/GPU "
+                    "to download distilbert-base-uncased weights and compare."
                 ),
             }
+    else:
+        models_report["distilbert"] = {
+            "status": "skipped_baseline_mode",
+            "base_model": DISTILBERT_MODEL_NAME,
+            "note": "Ran with --mode baseline (cloud/fast build).",
+        }
 
     # Plots
     class_counts = {c: int((df["category"] == c).sum()) for c in COMPLAINT_CATEGORIES}
