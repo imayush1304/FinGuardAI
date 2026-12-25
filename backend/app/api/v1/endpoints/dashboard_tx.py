@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from backend.app.core.cache import cache_get, cache_invalidate_prefix, cache_set
 from backend.app.core.security import get_current_user, require_roles
 from backend.app.db.database import execute, fetch_all, fetch_one
 from backend.app.services.ai_registry import get_fraud_predictor
@@ -53,6 +54,10 @@ def dashboard_overview(
     days: int = Query(default=7, ge=1, le=90),
     user: dict[str, Any] = Depends(get_current_user),
 ) -> dict[str, Any]:
+    cache_key = f"dashboard:overview:{days}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        return cached
     tx_stats = fetch_one(
         """
         SELECT COUNT(*) AS total_tx,
@@ -136,7 +141,7 @@ def dashboard_overview(
     confirmed_fraud = int(tx_stats.get("confirmed_fraud") or 0)
     detected_rate = round((suspicious_tx / max(total_tx, 1)) * 100, 2)
 
-    return {
+    result = {
         "data_source_label": "synthetic_demo",
         "window_days": days,
         "kpis": {
@@ -157,6 +162,7 @@ def dashboard_overview(
         "recent_transactions": recent_tx,
         "live_alerts": live_alerts,
     }
+    return cache_set(cache_key, result, ttl_seconds=12.0)
 
 
 @router.get("/transactions")
@@ -412,6 +418,7 @@ def _score_and_optionally_persist(tx: TransactionInput, user_id: int) -> dict[st
                 "type": tx.type,
             },
         )
+    cache_invalidate_prefix("dashboard:")
     return {**pred, "transaction_id": tx_id, "transaction_ref": tx_ref, "alert_id": alert_id, "auto_blocked": False}
 
 

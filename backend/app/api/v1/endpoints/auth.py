@@ -18,6 +18,7 @@ from backend.app.core.security import (
     sha256_hex,
     verify_password,
 )
+from backend.app.core.cache import cache_invalidate_prefix
 from backend.app.db.database import execute, fetch_one
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -171,6 +172,7 @@ def update_me(payload: UpdateProfileRequest, user: dict[str, Any] = Depends(get_
         execute("UPDATE users SET full_name = ?, updated_at = datetime('now') WHERE id = ?", (payload.full_name.strip(), user["id"]))
     if payload.theme_preference is not None:
         execute("UPDATE users SET theme_preference = ?, updated_at = datetime('now') WHERE id = ?", (payload.theme_preference, user["id"]))
+    cache_invalidate_prefix(f"user:{user['id']}")
     return fetch_one(
         "SELECT id, email, full_name, role, theme_preference, avatar_url, created_at FROM users WHERE id = ?",
         (user["id"],),

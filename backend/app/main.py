@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+import logging
 import time
+import traceback
 import uuid
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
+
+logger = logging.getLogger("finguard")
 
 from backend.app.api.v1.endpoints import ai_routes, auth, dashboard_tx, ops
 from backend.app.core.config import settings
@@ -31,6 +36,7 @@ app = FastAPI(
     dependencies=[Depends(rate_limit_dependency)],
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=500)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins,
@@ -57,9 +63,13 @@ async def security_and_timing_middleware(request: Request, call_next):
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
+    logger.error("Unhandled error on %s %s: %s\n%s", request.method, request.url.path, exc, traceback.format_exc())
     return JSONResponse(
         status_code=500,
-        content={"detail": "Internal server error.", "error_type": type(exc).__name__},
+        content={
+            "detail": "Temporary server error. Please retry in a moment.",
+            "error_type": type(exc).__name__,
+        },
     )
 
 

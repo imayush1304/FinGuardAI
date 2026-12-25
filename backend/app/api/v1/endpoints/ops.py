@@ -9,6 +9,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from backend.app.core.cache import cache_get, cache_invalidate_prefix, cache_set
 from backend.app.core.config import settings
 from backend.app.core.security import get_current_user, require_roles
 from backend.app.db.database import execute, fetch_all, fetch_one
@@ -49,13 +50,17 @@ def health_check() -> dict[str, Any]:
 
 @router.get("/evaluation/summary")
 def evaluation_summary(user: dict[str, Any] = Depends(get_current_user)) -> dict[str, Any]:
-    return {
+    cached = cache_get("eval:summary")
+    if cached is not None:
+        return cached
+    data = {
         "summary": _load_report("ai_evaluation_summary.json"),
         "fraud_curves": _load_report("fraud_model_comparison.json"),
         "complaint_details": _load_report("complaint_model_comparison.json"),
         "rag_benchmark": _load_report("rag_retrieval_benchmark.json"),
         "experiments": load_experiment_history(limit=30),
     }
+    return cache_set("eval:summary", data, ttl_seconds=300.0)
 
 
 @router.get("/notifications")
@@ -126,4 +131,5 @@ def update_user_role(
     if not fetch_one("SELECT id FROM users WHERE id = ?", (target_id,)):
         raise HTTPException(status_code=404, detail="User not found.")
     execute("UPDATE users SET role = ?, updated_at = datetime('now') WHERE id = ?", (payload.role, target_id))
+    cache_invalidate_prefix(f"user:{target_id}")
     return fetch_one("SELECT id, email, full_name, role FROM users WHERE id = ?", (target_id,))  # type: ignore[return-value]

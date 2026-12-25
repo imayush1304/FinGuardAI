@@ -15,6 +15,7 @@ from typing import Any
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from .cache import cache_get, cache_set
 from .config import settings
 
 _bearer = HTTPBearer(auto_error=False)
@@ -117,16 +118,24 @@ def get_current_user(
     if credentials is None or not credentials.credentials:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required.")
     payload = decode_jwt_token(credentials.credentials, expected_type="access")
+    uid = int(payload["sub"])
+    cache_key = f"user:{uid}"
+    cached = cache_get(cache_key)
+    if cached is not None:
+        if not cached["is_active"]:
+            raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive.")
+        return cached
+
     from backend.app.db.database import fetch_one
 
     user = fetch_one(
         "SELECT id, email, full_name, role, is_active, theme_preference, avatar_url, created_at, last_login_at "
         "FROM users WHERE id = ?",
-        (int(payload["sub"]),),
+        (uid,),
     )
     if not user or not user["is_active"]:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="User not found or inactive.")
-    return user
+    return cache_set(cache_key, user, ttl_seconds=30.0)
 
 
 def require_roles(*allowed_roles: str):

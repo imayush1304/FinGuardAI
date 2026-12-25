@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { Eye, EyeOff, Loader2, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { BrandMark, Button, Card, Input } from '../../components/ui';
-import { apiRequest } from '../../services/api';
+import { apiRequest, warmUpBackend } from '../../services/api';
 import { setSession } from '../../store';
 import type { AuthSessionResponse } from '../../types';
 
@@ -49,6 +49,11 @@ export function LoginPage() {
   const [password, setPassword] = useState('Admin@1234');
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // Wake up Render free-tier backend silently as soon as user lands on Sign In
+  useEffect(() => {
+    warmUpBackend();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,6 +140,11 @@ export function RegisterPage() {
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // Wake up Render free-tier backend silently as soon as user lands on Sign In
+  useEffect(() => {
+    warmUpBackend();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

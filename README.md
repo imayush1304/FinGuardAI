@@ -2,6 +2,13 @@ yes # FinGuard AI
 
 **Intelligent Payment Fraud Detection & Agentic AI Investigation System**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=flat&logo=vercel)](https://finguard-ai-ayush.vercel.app/)
+[![API Status](https://img.shields.io/badge/API-Render_FastAPI-46E3B7?style=flat&logo=render)](https://finguard-ai-backend-yrbj.onrender.com/api/v1/health)
+[![Swagger Docs](https://img.shields.io/badge/Docs-Swagger_UI-85EA2D?style=flat&logo=swagger)](https://finguard-ai-backend-yrbj.onrender.com/docs)
+
+- **Live Web App:** https://finguard-ai-ayush.vercel.app/
+- **Backend API:** https://finguard-ai-backend-yrbj.onrender.com/api/v1/health *(first request after idle may take ~30–50s on Render free tier)*
+
 FinGuard AI is an end-to-end, full-stack financial security SaaS platform combining **imbalanced ML/Deep Learning fraud detection**, **Transformer complaint classification (DistilBERT)**, **grounded financial policy RAG**, and a **5-agent investigation orchestrator** with restricted read-only SQL tooling and mandatory **Human-in-the-Loop (HITL)** review.
 
 > **Safety & Integrity Notice:** Built strictly on public/synthetic datasets. The multi-agent system **never** automatically blocks payments or executes irreversible financial decisions. Every metric reported below is actually measured and tagged with its exact dataset source (`synthetic_demo` until replaced with Kaggle PaySim / CFPB CSVs in `data/raw/`).

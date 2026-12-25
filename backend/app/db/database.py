@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -16,60 +17,95 @@ from typing import Any
 from backend.app.core.config import PROJECT_ROOT, settings
 from backend.app.core.security import hash_password
 
-_LOCK = threading.Lock()
+_LOCK = threading.RLock()
+_CONN: sqlite3.Connection | None = None
+_PRAGMAS_INITIALIZED = False
 
 
 def get_connection() -> sqlite3.Connection:
-    settings.app_sqlite_path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(str(settings.app_sqlite_path), timeout=15.0, check_same_thread=False)
-    conn.row_factory = sqlite3.Row
-    conn.execute("PRAGMA foreign_keys = ON;")
-    conn.execute("PRAGMA journal_mode = WAL;")
-    return conn
+    """Return a fast, thread-safe pooled SQLite WAL connection.
+
+    Sets `journal_mode=WAL` strictly ONCE to avoid intermittent write-lock
+    errors (`sqlite3.OperationalError: database is locked`) under concurrent API traffic.
+    """
+    global _CONN, _PRAGMAS_INITIALIZED
+    with _LOCK:
+        if _CONN is None:
+            settings.app_sqlite_path.parent.mkdir(parents=True, exist_ok=True)
+            conn = sqlite3.connect(
+                str(settings.app_sqlite_path),
+                timeout=30.0,
+                check_same_thread=False,
+            )
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA busy_timeout = 30000;")
+            conn.execute("PRAGMA foreign_keys = ON;")
+            if not _PRAGMAS_INITIALIZED:
+                conn.execute("PRAGMA journal_mode = WAL;")
+                conn.execute("PRAGMA synchronous = NORMAL;")
+                conn.execute("PRAGMA cache_size = -16000;")  # ~16 MB RAM cache
+                conn.execute("PRAGMA temp_store = MEMORY;")
+                _PRAGMAS_INITIALIZED = True
+            _CONN = conn
+        return _CONN
+
+
+def _run_with_lock_retry(fn, retries: int = 4):
+    for attempt in range(retries):
+        try:
+            return fn()
+        except sqlite3.OperationalError as exc:
+            msg = str(exc).lower()
+            if ("locked" in msg or "busy" in msg) and attempt < retries - 1:
+                time.sleep(0.05 * (2 ** attempt))
+                continue
+            raise
 
 
 def execute(sql: str, params: tuple[Any, ...] = ()) -> int:
-    with _LOCK:
-        conn = get_connection()
-        try:
+    def _work() -> int:
+        with _LOCK:
+            conn = get_connection()
             cur = conn.execute(sql, params)
             conn.commit()
             return int(cur.lastrowid or 0)
-        finally:
-            conn.close()
+
+    return _run_with_lock_retry(_work)
 
 
 def execute_many(sql: str, rows: list[tuple[Any, ...]]) -> None:
-    with _LOCK:
-        conn = get_connection()
-        try:
+    def _work() -> None:
+        with _LOCK:
+            conn = get_connection()
             conn.executemany(sql, rows)
             conn.commit()
-        finally:
-            conn.close()
+
+    _run_with_lock_retry(_work)
 
 
 def fetch_all(sql: str, params: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
-    conn = get_connection()
-    try:
-        rows = conn.execute(sql, params).fetchall()
-        return [dict(r) for r in rows]
-    finally:
-        conn.close()
+    def _work() -> list[dict[str, Any]]:
+        with _LOCK:
+            conn = get_connection()
+            rows = conn.execute(sql, params).fetchall()
+            return [dict(r) for r in rows]
+
+    return _run_with_lock_retry(_work)
 
 
 def fetch_one(sql: str, params: tuple[Any, ...] = ()) -> dict[str, Any] | None:
-    conn = get_connection()
-    try:
-        row = conn.execute(sql, params).fetchone()
-        return dict(row) if row else None
-    finally:
-        conn.close()
+    def _work() -> dict[str, Any] | None:
+        with _LOCK:
+            conn = get_connection()
+            row = conn.execute(sql, params).fetchone()
+            return dict(row) if row else None
+
+    return _run_with_lock_retry(_work)
 
 
 def init_db_schema() -> None:
-    conn = get_connection()
-    try:
+    with _LOCK:
+        conn = get_connection()
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS users (
@@ -289,8 +325,6 @@ def init_db_schema() -> None:
             """
         )
         conn.commit()
-    finally:
-        conn.close()
 
 
 def seed_demo_data_if_empty() -> None:
