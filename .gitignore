@@ -1,0 +1,74 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+mlruns/
+mlartifacts/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+*.local
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data & Large Model Artifacts (track small metadata/cards, ignore raw dumps)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/policies/*
+!data/policies/.gitkeep
+!data/policies/*.md
+models/artifacts/*
+!models/artifacts/.gitkeep
+vector_store/*
+!vector_store/.gitkeep
+*.csv
+*.parquet
+*.db
+*.db-wal
+*.db-shm
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.faiss
+*.index
+
+# IDE & OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs & Temp
+logs/
+*.log
+tmp/
+uploads/*
+!uploads/.gitkeep

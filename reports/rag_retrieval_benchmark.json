@@ -1,0 +1,86 @@
+{
+  "generated_at": "2026-12-25T08:34:43.500244+00:00",
+  "golden_query_count": 10,
+  "best_config": "fixed_400",
+  "results": [
+    {
+      "config": "fixed_400",
+      "strategy": "fixed",
+      "chunk_size": 400,
+      "chunk_overlap": 80,
+      "num_chunks": 30,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "embedding_backend": "tfidf_ngram_cosine",
+      "index_backend": "numpy_cosine_exact"
+    },
+    {
+      "config": "fixed_700",
+      "strategy": "fixed",
+      "chunk_size": 700,
+      "chunk_overlap": 100,
+      "num_chunks": 16,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "embedding_backend": "tfidf_ngram_cosine",
+      "index_backend": "numpy_cosine_exact"
+    },
+    {
+      "config": "recursive_450",
+      "strategy": "recursive",
+      "chunk_size": 450,
+      "chunk_overlap": 80,
+      "num_chunks": 23,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "embedding_backend": "tfidf_ngram_cosine",
+      "index_backend": "numpy_cosine_exact"
+    },
+    {
+      "config": "recursive_700",
+      "strategy": "recursive",
+      "chunk_size": 700,
+      "chunk_overlap": 100,
+      "num_chunks": 21,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "embedding_backend": "tfidf_ngram_cosine",
+      "index_backend": "numpy_cosine_exact"
+    },
+    {
+      "config": "markdown_section_600",
+      "strategy": "markdown_section",
+      "chunk_size": 600,
+      "chunk_overlap": 100,
+      "num_chunks": 28,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "embedding_backend": "tfidf_ngram_cosine",
+      "index_backend": "numpy_cosine_exact"
+    },
+    {
+      "config": "markdown_section_900",
+      "strategy": "markdown_section",
+      "chunk_size": 900,
+      "chunk_overlap": 120,
+      "num_chunks": 23,
+      "recall_at_1": 1.0,
+      "recall_at_3": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 1.0,
+      "embedding_backend": "tfidf_ngram_cosine",
+      "index_backend": "numpy_cosine_exact"
+    }
+  ],
+  "figure": "reports/figures/13_rag_chunking_benchmark.png"
+}

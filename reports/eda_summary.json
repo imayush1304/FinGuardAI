@@ -1,0 +1,54 @@
+{
+  "data_source": "synthetic_demo",
+  "dataset_kind": "paysim",
+  "row_count": 50000,
+  "raw_column_count": 11,
+  "engineered_column_count": 31,
+  "missing_values_total": 0,
+  "duplicate_rows": 0,
+  "legit_count": 49400,
+  "fraud_count": 600,
+  "fraud_rate": 0.012,
+  "imbalance_ratio_legit_to_fraud": 82.33,
+  "amount_stats": {
+    "legit_median": 9731.39,
+    "fraud_median": 93002.49,
+    "legit_p95": 91963.51,
+    "fraud_p95": 558838.0,
+    "max_amount": 2500000.0
+  },
+  "figures": [
+    "reports/figures/01_class_imbalance.png",
+    "reports/figures/02_fraud_by_type.png",
+    "reports/figures/03_amount_distribution.png",
+    "reports/figures/04_hourly_fraud_pattern.png",
+    "reports/figures/05_correlation_heatmap.png"
+  ],
+  "fraud_by_type": {
+    "TRANSFER": {
+      "total": 4702,
+      "fraud_count": 287,
+      "fraud_rate": 0.061038
+    },
+    "CASH_OUT": {
+      "total": 17120,
+      "fraud_count": 313,
+      "fraud_rate": 0.018283
+    },
+    "CASH_IN": {
+      "total": 10899,
+      "fraud_count": 0,
+      "fraud_rate": 0.0
+    },
+    "DEBIT": {
+      "total": 514,
+      "fraud_count": 0,
+      "fraud_rate": 0.0
+    },
+    "PAYMENT": {
+      "total": 16765,
+      "fraud_count": 0,
+      "fraud_rate": 0.0
+    }
+  }
+}

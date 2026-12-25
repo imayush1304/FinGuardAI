@@ -1,0 +1,434 @@
+{
+  "case_a": {
+    "case_ref": "INV-DEMO-001",
+    "transaction": {
+      "step": 635,
+      "type": "TRANSFER",
+      "amount": 174287.02,
+      "nameOrig": "C1000636",
+      "oldbalanceOrg": 174287.02,
+      "newbalanceOrig": 0.0,
+      "nameDest": "C2001652",
+      "oldbalanceDest": 14625.64,
+      "newbalanceDest": 188912.66,
+      "isFraud": 1,
+      "isFlaggedFraud": 0,
+      "hour_of_day": 11,
+      "day_index": 26,
+      "hour_sin": 0.258819045102521,
+      "hour_cos": -0.9659258262890682,
+      "is_night_tx": 0,
+      "log_amount": 12.068464497074814,
+      "log_oldbalanceOrg": 12.068464497074814,
+      "log_oldbalanceDest": 9.590599802565338,
+      "orig_balance_error": 0.0,
+      "orig_abs_balance_error": 0.0,
+      "dest_balance_error": 2.9103830456733704e-11,
+      "dest_abs_balance_error": 2.9103830456733704e-11,
+      "amount_to_old_orig_ratio": 0.999994262370988,
+      "amount_exceeds_orig_bal": 0,
+      "orig_zero_after_tx": 1,
+      "orig_full_drain": 1,
+      "dest_was_zero_before": 0,
+      "dest_unchanged_after_tx": 0,
+      "is_merchant_dest": 0,
+      "is_high_risk_type": 1
+    },
+    "complaint_text": "Someone drained my account with an unauthorized transfer immediately after a phishing text.",
+    "workflow_status": "awaiting_review",
+    "current_agent": "human_review_gate",
+    "trace": [
+      {
+        "step_order": 1,
+        "agent_name": "transaction_agent",
+        "tool_name": "readonly_sql_tool",
+        "status": "completed",
+        "duration_ms": 3.933,
+        "token_count": 0,
+        "input_summary": {
+          "account_id": "C1000636",
+          "sql_backend": "sqlite_readonly_demo"
+        },
+        "output_summary": {
+          "tx_count": 1,
+          "historical_fraud_flags": 1,
+          "amount_vs_avg_ratio": 1.0
+        },
+        "error_message": null,
+        "timestamp": "2026-12-25T08:37:47.589167+00:00"
+      },
+      {
+        "step_order": 2,
+        "agent_name": "fraud_agent",
+        "tool_name": "fraud_predictor_shap",
+        "status": "completed",
+        "duration_ms": 24.958,
+        "token_count": 0,
+        "input_summary": {
+          "type": "TRANSFER",
+          "amount": 174287.02
+        },
+        "output_summary": {
+          "model_name": "pytorch_ann",
+          "fraud_probability": 0.999,
+          "risk_score": 100,
+          "risk_tier": "critical",
+          "explanation_method": "gradient_x_input"
+        },
+        "error_message": null,
+        "timestamp": "2026-12-25T08:37:47.614171+00:00"
+      },
+      {
+        "step_order": 3,
+        "agent_name": "complaint_agent",
+        "tool_name": "complaint_classifier",
+        "status": "completed",
+        "duration_ms": 2.349,
+        "token_count": 0,
+        "input_summary": {
+          "narrative_length": 91
+        },
+        "output_summary": {
+          "predicted_category": "unauthorized_transaction_fraud",
+          "confidence_score": 0.87243,
+          "needs_manual_triage": false
+        },
+        "error_message": null,
+        "timestamp": "2026-12-25T08:37:47.616565+00:00"
+      },
+      {
+        "step_order": 4,
+        "agent_name": "policy_agent",
+        "tool_name": "rag_policy_search",
+        "status": "completed",
+        "duration_ms": 2.02,
+        "token_count": 540,
+        "input_summary": {
+          "query": "What AML escalation SLA, SAR timeline, and HITL review policy apply to high or critical risk transactions?",
+          "risk_tier": "critical",
+          "complaint_category": "unauthorized_transaction_fraud"
+        },
+        "output_summary": {
+          "citations_found": 3,
+          "llm_provider": "extractive_local",
+          "guardrail_blocked": false
+        },
+        "error_message": null,
+        "timestamp": "2026-12-25T08:37:47.618622+00:00"
+      },
+      {
+        "step_order": 5,
+        "agent_name": "investigation_agent",
+        "tool_name": "report_synthesizer",
+        "status": "completed",
+        "duration_ms": 0.056,
+        "token_count": 0,
+        "input_summary": {
+          "risk_tier": "critical"
+        },
+        "output_summary": {
+          "recommendation": "escalate_compliance",
+          "evidence_count": 6,
+          "auto_blocked": false
+        },
+        "error_message": null,
+        "timestamp": "2026-12-25T08:37:47.618699+00:00"
+      }
+    ],
+    "errors": [],
+    "total_latency_ms": 33.502,
+    "total_tokens": 540,
+    "estimated_cost_usd": 0.0,
+    "auto_blocked": false,
+    "transaction_context": {
+      "sql_backend": "sqlite_readonly_demo",
+      "account_id": "C1000636",
+      "summary": {
+        "account_id": "C1000636",
+        "tx_count": 1,
+        "avg_amount": 174287.02,
+        "max_amount": 174287.02,
+        "total_volume": 174287.02,
+        "historical_fraud_flags": 1
+      },
+      "recent_history": [
+        {
+          "transaction_ref": "TXN-00001",
+          "transaction_type": "TRANSFER",
+          "amount": 174287.02,
+          "old_balance_orig": 174287.02,
+          "new_balance_orig": 0.0,
+          "step": 635,
+          "data_source": "synthetic_demo"
+        }
+      ],
+      "amount_vs_account_avg_ratio": 1.0
+    },
+    "fraud_result": {
+      "fraud_probability": 0.999,
+      "risk_score": 100,
+      "risk_tier": "critical",
+      "predicted_label": 1,
+      "threshold_used": 0.5436,
+      "model_name": "pytorch_ann",
+      "explanation_method": "gradient_x_input",
+      "data_source": "synthetic_demo",
+      "inference_latency_ms": 24.7514,
+      "shap_top_drivers": [
+        {
+          "feature": "orig_zero_after_tx",
+          "shap_value": 2.79351,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "orig_full_drain",
+          "shap_value": 2.0982,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "is_high_risk_type",
+          "shap_value": 1.31122,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "amount_to_old_orig_ratio",
+          "shap_value": 0.90823,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "type_TRANSFER",
+          "shap_value": 0.66067,
+          "direction": "increases_risk"
+        },
+        {
+          "feature": "log_amount",
+          "shap_value": 0.66039,
+          "direction": "increases_risk"
+        }
+      ]
+    },
+    "complaint_result": {
+      "predicted_category": "unauthorized_transaction_fraud",
+      "display_name": "Unauthorized Transaction / Fraud",
+      "confidence_score": 0.87243,
+      "needs_manual_triage": false,
+      "class_probabilities": {
+        "unauthorized_transaction_fraud": 0.87243,
+        "debt_collection_credit_report": 0.04114,
+        "money_transfer_payment_issue": 0.03036,
+        "bank_account_checking_issue": 0.02252,
+        "loan_mortgage_servicing": 0.01733,
+        "credit_card_billing_dispute": 0.01621
+      },
+      "model_name": "tfidf_logreg",
+      "data_source": "synthetic_demo",
+      "inference_latency_ms": 2.2241
+    },
+    "recommendation": "escalate_compliance",
+    "report_json": {
+      "case_ref": "INV-DEMO-001",
+      "recommendation": "escalate_compliance",
+      "auto_blocked": false,
+      "workflow_status": "awaiting_review",
+      "risk_score": 100,
+      "risk_tier": "critical",
+      "fraud_probability": 0.999,
+      "complaint_category": "unauthorized_transaction_fraud",
+      "policy_citation_count": 3,
+      "evidence_count": 6
+    },
+    "report_markdown": "# FinGuard AI \u2014 Investigation Report `INV-DEMO-001`\n\n> **Safety Notice:** This report is **decision-support only**. FinGuard AI did **not** automatically block any payment or execute any irreversible action. Status: **`awaiting_review`**.\n\n## 1. Executive Summary\n- **Recommended Analyst Action:** **`escalate_compliance`**\n- **Fraud Probability / Risk Tier:** `0.9990` (**100/100**, `CRITICAL`)\n- **Scoring Model:** `pytorch_ann` (`data_source=synthetic_demo`)\n- **Transaction:** `TRANSFER` of **`$174,287.02`** from `C1000636`\n\n## 2. Historical Account Evidence (Read-Only SQL)\n- **Prior Recorded Transactions:** `1` (backend: `sqlite_readonly_demo`)\n- **Historical Average / Max:** `$174,287.02` / `$174,287.02`\n- **Historical Fraud Flags:** `1`\n- **Amount vs Account Average Ratio:** `1.0\u00d7`\n\n## 3. Model Explanation (`gradient_x_input`)\n- `orig_zero_after_tx`: `+2.79351` (increases risk)\n- `orig_full_drain`: `+2.09820` (increases risk)\n- `is_high_risk_type`: `+1.31122` (increases risk)\n- `amount_to_old_orig_ratio`: `+0.90823` (increases risk)\n- `type_TRANSFER`: `+0.66067` (increases risk)\n\n## 4. Customer Complaint Assessment\n- **Category:** `unauthorized_transaction_fraud` (Unauthorized Transaction / Fraud)\n- **Confidence:** `87.24%` | Manual Triage Flag: `False`\n\n## 5. Applicable Financial Policies & Guidance\nBased on the indexed FinGuard AI policy documents, here are the most relevant findings:\n\n- - **escalate_compliance:** Critical risk (\u2265 88), potential AML/SAR indicator, or repeated fraud across linked accounts. - **close_no_action:** Verified false positive after inspecting history and policy guidance. **[1]** *(Source: Consumer Complaint Handling & HITL Escalation Policy \u2014 3. Human-in-the-Loop (HITL) Decision Matrix, p.1)*\n- - **escalate_compliance:** Critical risk (\u2265 88), potential AML/SAR indicator, or repeated fraud acr - **manual_hold_review:** High risk (70\u201387) with strong fraud drivers; recommend temporary manual analyst review. **[2]** *(Source: Consumer Complaint Handling & HITL Escalation Policy \u2014 3. Human-in-the-Loop (HITL) Decision Matrix, p.1)*\n- Source Organization: Customer Trust & Risk Operations Document Type: policy **[3]** *(Source: Consumer Complaint Handling & HITL Escalation Policy \u2014 Consumer Complaint Handling & HITL Escalation Policy, p.1)*\n\n*Mode: `extractive_local` (set `GEMINI_API_KEY`, `OPENAI_API_KEY`, or `GROQ_API_KEY` in `.env` for generative LLM synthesis).* \n\n### Retrieved Source Citations\n- **[1]** *Consumer Complaint Handling & HITL Escalation Policy* (3. Human-in-the-Loop (HITL) Decision Matrix, p.1 \u2014 sim `0.223`)\n- **[2]** *Consumer Complaint Handling & HITL Escalation Policy* (3. Human-in-the-Loop (HITL) Decision Matrix, p.1 \u2014 sim `0.206`)\n- **[3]** *Consumer Complaint Handling & HITL Escalation Policy* (Consumer Complaint Handling & HITL Escalation Policy, p.1 \u2014 sim `0.147`)\n",
+    "evidence_cards": [
+      {
+        "type": "transaction_history",
+        "title": "Account C1000636 SQL Summary",
+        "details": {
+          "account_id": "C1000636",
+          "tx_count": 1,
+          "avg_amount": 174287.02,
+          "max_amount": 174287.02,
+          "total_volume": 174287.02,
+          "historical_fraud_flags": 1
+        }
+      },
+      {
+        "type": "fraud_prediction",
+        "title": "ML Risk Score: 100/100 (CRITICAL)",
+        "details": {
+          "model": "pytorch_ann",
+          "probability": 0.999,
+          "explanation_method": "gradient_x_input",
+          "top_drivers": [
+            {
+              "feature": "orig_zero_after_tx",
+              "shap_value": 2.79351,
+              "direction": "increases_risk"
+            },
+            {
+              "feature": "orig_full_drain",
+              "shap_value": 2.0982,
+              "direction": "increases_risk"
+            },
+            {
+              "feature": "is_high_risk_type",
+              "shap_value": 1.31122,
+              "direction": "increases_risk"
+            },
+            {
+              "feature": "amount_to_old_orig_ratio",
+              "shap_value": 0.90823,
+              "direction": "increases_risk"
+            },
+            {
+              "feature": "type_TRANSFER",
+              "shap_value": 0.66067,
+              "direction": "increases_risk"
+            }
+          ]
+        }
+      },
+      {
+        "type": "complaint_classification",
+        "title": "Complaint: Unauthorized Transaction / Fraud",
+        "details": {
+          "category": "unauthorized_transaction_fraud",
+          "confidence": 0.87243,
+          "needs_manual_triage": false
+        }
+      },
+      {
+        "type": "policy_citation",
+        "title": "[1] Consumer Complaint Handling & HITL Escalation Policy \u2014 3. Human-in-the-Loop (HITL) Decision Matrix",
+        "details": {
+          "score": 0.2225,
+          "page": 1,
+          "excerpt": "[3. Human-in-the-Loop (HITL) Decision Matrix]\n- **escalate_compliance:** Critical risk (\u2265 88), potential AML/SAR indicator, or repeated fraud across linked accounts.\n- **close_no_action:** Verified false positive after inspecting history and policy guidance."
+        }
+      },
+      {
+        "type": "policy_citation",
+        "title": "[2] Consumer Complaint Handling & HITL Escalation Policy \u2014 3. Human-in-the-Loop (HITL) Decision Matrix",
+        "details": {
+          "score": 0.20587,
+          "page": 1,
+          "excerpt": "## 3. Human-in-the-Loop (HITL) Decision Matrix\nEvery completed multi-agent investigation report concludes in status `awaiting_review` with one recommended option:\n- **monitor:** Low risk score (< 35), no policy violation, continue passive monitoring.\n- **request_verification:** Medium risk (35\u201369) or conflicting compla"
+        }
+      },
+      {
+        "type": "policy_citation",
+        "title": "[3] Consumer Complaint Handling & HITL Escalation Policy \u2014 Consumer Complaint Handling & HITL Escalation Policy",
+        "details": {
+          "score": 0.14677,
+          "page": 1,
+          "excerpt": "# Consumer Complaint Handling & HITL Escalation Policy\nSource Organization: Customer Trust & Risk Operations\nEffective Year: 2026\nDocument Type: policy"
+        }
+      }
+    ]
+  },
+  "case_b_summary": {
+    "case_ref": "INV-DEMO-002",
+    "recommendation": "close_no_action",
+    "auto_blocked": false,
+    "workflow_status": "awaiting_review",
+    "risk_score": 0,
+    "risk_tier": "low",
+    "fraud_probability": 0.00073,
+    "complaint_category": null,
+    "policy_citation_count": 3,
+    "evidence_count": 5
+  },
+  "case_b_trace": [
+    {
+      "step_order": 1,
+      "agent_name": "transaction_agent",
+      "tool_name": "readonly_sql_tool",
+      "status": "completed",
+      "duration_ms": 2.74,
+      "token_count": 0,
+      "input_summary": {
+        "account_id": "C1002315",
+        "sql_backend": "sqlite_readonly_demo"
+      },
+      "output_summary": {
+        "tx_count": 1,
+        "historical_fraud_flags": 0,
+        "amount_vs_avg_ratio": 1.0
+      },
+      "error_message": null,
+      "timestamp": "2026-12-25T08:37:47.621489+00:00"
+    },
+    {
+      "step_order": 2,
+      "agent_name": "fraud_agent",
+      "tool_name": "fraud_predictor_shap",
+      "status": "completed",
+      "duration_ms": 18.224,
+      "token_count": 0,
+      "input_summary": {
+        "type": "PAYMENT",
+        "amount": 22092.43
+      },
+      "output_summary": {
+        "model_name": "pytorch_ann",
+        "fraud_probability": 0.00073,
+        "risk_score": 0,
+        "risk_tier": "low",
+        "explanation_method": "gradient_x_input"
+      },
+      "error_message": null,
+      "timestamp": "2026-12-25T08:37:47.639739+00:00"
+    },
+    {
+      "step_order": 3,
+      "agent_name": "complaint_agent",
+      "tool_name": "complaint_classifier",
+      "status": "skipped",
+      "duration_ms": 0.0,
+      "token_count": 0,
+      "input_summary": {
+        "reason": "no_complaint_text"
+      },
+      "output_summary": {},
+      "error_message": null,
+      "timestamp": "2026-12-25T08:37:47.639759+00:00"
+    },
+    {
+      "step_order": 4,
+      "agent_name": "policy_agent",
+      "tool_name": "rag_policy_search",
+      "status": "completed",
+      "duration_ms": 0.921,
+      "token_count": 536,
+      "input_summary": {
+        "query": "What human-in-the-loop review and monitoring policy applies to low or medium risk transactions?",
+        "risk_tier": "low",
+        "complaint_category": null
+      },
+      "output_summary": {
+        "citations_found": 3,
+        "llm_provider": "extractive_local",
+        "guardrail_blocked": false
+      },
+      "error_message": null,
+      "timestamp": "2026-12-25T08:37:47.640697+00:00"
+    },
+    {
+      "step_order": 5,
+      "agent_name": "investigation_agent",
+      "tool_name": "report_synthesizer",
+      "status": "completed",
+      "duration_ms": 0.047,
+      "token_count": 0,
+      "input_summary": {
+        "risk_tier": "low"
+      },
+      "output_summary": {
+        "recommendation": "close_no_action",
+        "evidence_count": 5,
+        "auto_blocked": false
+      },
+      "error_message": null,
+      "timestamp": "2026-12-25T08:37:47.640763+00:00"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "generated_at": "2026-12-25T08:32:27.010671+00:00",
+  "data_source": "synthetic_demo",
+  "row_count": 900,
+  "split_sizes": {
+    "train": 630,
+    "val": 135,
+    "test": 135
+  },
+  "categories": [
+    "unauthorized_transaction_fraud",
+    "credit_card_billing_dispute",
+    "money_transfer_payment_issue",
+    "bank_account_checking_issue",
+    "loan_mortgage_servicing",
+    "debt_collection_credit_report"
+  ],
+  "class_counts": {
+    "unauthorized_transaction_fraud": 203,
+    "credit_card_billing_dispute": 174,
+    "money_transfer_payment_issue": 155,
+    "bank_account_checking_issue": 112,
+    "loan_mortgage_servicing": 126,
+    "debt_collection_credit_report": 130
+  },
+  "best_model": "tfidf_logreg",
+  "models": {
+    "tfidf_logreg": {
+      "status": "trained",
+      "artifact": "models/artifacts/complaint_tfidf_logreg.joblib",
+      "test_metrics": {
+        "accuracy": 1.0,
+        "precision_macro": 1.0,
+        "recall_macro": 1.0,
+        "macro_f1": 1.0,
+        "mean_confidence": 0.87534,
+        "confusion_matrix": [
+          [
+            30,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            26,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            23,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            17,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            19,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            20
+          ]
+        ],
+        "batch_per_row_ms": 0.0383
+      }
+    },
+    "distilbert": {
+      "status": "skipped_weights_unavailable",
+      "base_model": "distilbert-base-uncased",
+      "reason": "We couldn't connect to 'https://huggingface.co' to load the files, and couldn't find them in the cached files.\nCheck your internet connection or see how to run the library in offline mode at 'https://huggingface.co/docs/transformers/installation#offline-mode'.",
+      "offline_architecture_smoke_test": {
+        "loss": 1.79322,
+        "logits_shape": [
+          4,
+          6
+        ],
+        "prob_row_sum_mean": 1.0
+      },
+      "note": "Fine-tuning code is complete and architecture passed forward/backward smoke test. Re-run with internet access to download distilbert-base-uncased weights and compare."
+    }
+  },
+  "figures": [
+    "reports/figures/11_complaint_confusion_matrix.png",
+    "reports/figures/12_complaint_class_distribution.png"
+  ]
+}
